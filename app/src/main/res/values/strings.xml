@@ -1,0 +1,80 @@
+<resources>
+    <string name="app_name">Nebula Core</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_subtitle">ORBITAL LABYRINTH PROTOCOL</string>
+    <string name="auth_tagline">Tilt or glide through 4 seasonal forest sectors. Dodge crimson lasers, roll through lush 3D woodlands, and sync your medal records to the cloud.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="play_offline">Play Offline</string>
+    <string name="offline_hint">No Google account required — saves on this device</string>
+    <string name="offline_badge">OFFLINE</string>
+    <string name="saved_locally">Saved on device</string>
+    <string name="signing_in">Authenticating Pilot…</string>
+    <string name="cd_hero_banner">Nebula Core sci-fi station corridor key art</string>
+    <string name="cd_app_emblem">Nebula Core energy sphere emblem</string>
+
+    <!-- Home / Sector Select -->
+    <string name="home_command_bridge">SECTOR COMMAND</string>
+    <string name="home_stars_label">STARS</string>
+    <string name="home_cleared_label">CLEARED</string>
+    <string name="home_orbs_label">ORBS</string>
+    <string name="home_play_next">LAUNCH SECTOR %1$02d</string>
+    <string name="home_sector_locked">LOCKED</string>
+    <string name="home_sector_best">BEST %1$s</string>
+    <string name="home_sector_unplayed">READY</string>
+    <string name="home_sector_number">SECTOR %1$02d</string>
+    <string name="biome_spring">SPRING</string>
+    <string name="biome_autumn">AUTUMN</string>
+    <string name="biome_winter">WINTER</string>
+    <string name="biome_wildfire">WILDFIRE</string>
+    <string name="cd_settings">Open Settings</string>
+    <string name="cd_sign_out">Sign out</string>
+    <string name="cd_star_filled">Earned star</string>
+    <string name="cd_star_empty">Unearned star</string>
+    <string name="cd_locked_sector">Sector locked</string>
+
+    <!-- Settings -->
+    <string name="settings_title">FLIGHT CONTROLS</string>
+    <string name="settings_control_mode">Control Scheme</string>
+    <string name="settings_mode_hybrid">Hybrid (Tilt + Touch)</string>
+    <string name="settings_mode_touch">Touch Pad Only</string>
+    <string name="settings_mode_tilt">Accelerometer Only</string>
+    <string name="settings_sensitivity">Responsiveness</string>
+    <string name="settings_haptics">Tactile Haptics</string>
+    <string name="settings_sound">Synth Audio SFX</string>
+    <string name="settings_calibrate">Calibrate Neutral Tilt</string>
+    <string name="settings_calibrated_toast">Neutral tilt angle calibrated</string>
+    <string name="settings_close">Done</string>
+
+    <!-- Game HUD & Overlays -->
+    <string name="hud_sector_tag">SEC %1$02d</string>
+    <string name="hud_orbs_count">%1$d/%2$d</string>
+    <string name="hud_deaths_count">%1$d</string>
+    <string name="hud_touch_hint">DRAG OR TILT TO ROLL</string>
+    <string name="cd_pause_game">Pause game</string>
+    <string name="cd_restart_sector">Restart sector</string>
+    <string name="cd_calibrate_tilt">Calibrate tilt</string>
+
+    <!-- Pause Modal -->
+    <string name="pause_title">SECTOR PAUSED</string>
+    <string name="pause_resume">RESUME</string>
+    <string name="pause_restart">RESTART SECTOR</string>
+    <string name="pause_calibrate">CALIBRATE TILT</string>
+    <string name="pause_exit">RETURN TO BRIDGE</string>
+
+    <!-- Victory Modal -->
+    <string name="victory_title">SECTOR CLEARED</string>
+    <string name="victory_all_cleared">NEBULA CONQUERED</string>
+    <string name="victory_time_label">TIME</string>
+    <string name="victory_gold_target">GOLD PAR</string>
+    <string name="victory_orbs_label">ORBS</string>
+    <string name="victory_deaths_label">FAULTS</string>
+    <string name="victory_new_record">NEW RECORD</string>
+    <string name="victory_next_sector">NEXT SECTOR</string>
+    <string name="victory_replay">REPLAY</string>
+    <string name="victory_bridge">SECTORS</string>
+
+    <!-- Status / Errors -->
+    <string name="error_retry">Retry</string>
+    <string name="syncing_cloud">Syncing telemetry…</string>
+</resources>

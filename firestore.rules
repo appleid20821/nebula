@@ -1,0 +1,130 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidPilotProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.totalStars is int && data.totalStars >= 0 && data.totalStars <= 30 &&
+             data.completedLevels is int && data.completedLevels >= 0 && data.completedLevels <= 10 &&
+             data.totalOrbs is int && data.totalOrbs >= 0 && data.totalOrbs <= 100000 &&
+             data.controlMode is string && data.controlMode.size() >= 4 && data.controlMode.size() <= 10 &&
+             data.controlMode in ['HYBRID', 'TOUCH', 'TILT'] &&
+             data.sensitivity is number && data.sensitivity >= 0.4 && data.sensitivity <= 2.5 &&
+             data.hapticsEnabled is bool &&
+             data.soundEnabled is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLevelProgress(data, userId) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             data.userId == userId &&
+             data.levelNumber is int && data.levelNumber >= 1 && data.levelNumber <= 10 &&
+             data.bestTimeMs is int && data.bestTimeMs >= 500 && data.bestTimeMs <= 3600000 &&
+             data.stars is int && data.stars >= 1 && data.stars <= 3 &&
+             data.bestOrbs is int && data.bestOrbs >= 0 && data.bestOrbs <= 50 &&
+             data.completedCount is int && data.completedCount >= 1 && data.completedCount <= 100000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'totalStars', 'completedLevels',
+                         'totalOrbs', 'controlMode', 'sensitivity', 'hapticsEnabled',
+                         'soundEnabled', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'totalStars', 'completedLevels',
+                         'totalOrbs', 'controlMode', 'sensitivity', 'hapticsEnabled',
+                         'soundEnabled', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidPilotProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidPilotProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action 1: Update control & audio settings
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'controlMode', 'sensitivity', 'hapticsEnabled', 'soundEnabled', 'updatedAt'
+                         ]) ||
+                         // Action 2: Update aggregate stats after sector completion
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'totalStars', 'completedLevels', 'totalOrbs', 'updatedAt'
+                         ]) ||
+                         // Action 3: Update pilot callsign
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'displayName', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /level_progress/{levelId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(levelId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(levelId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'levelNumber', 'bestTimeMs', 'stars',
+                           'bestOrbs', 'completedCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'levelNumber', 'bestTimeMs', 'stars',
+                           'bestOrbs', 'completedCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidLevelProgress(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(levelId) &&
+                         isValidLevelProgress(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().levelNumber == existing().levelNumber &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'bestTimeMs', 'stars', 'bestOrbs', 'completedCount', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(levelId);
+      }
+    }
+  }
+}

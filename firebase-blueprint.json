@@ -1,0 +1,132 @@
+{
+  "entities": {
+    "PilotProfile": {
+      "title": "PilotProfile",
+      "description": "Authenticated player profile, aggregate game progress, and control preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Pilot callsign shown in the HUD and profile header."
+        },
+        "totalStars": {
+          "type": "integer",
+          "description": "Cumulative stars earned across all 10 sectors (0-30)."
+        },
+        "completedLevels": {
+          "type": "integer",
+          "description": "Number of distinct sectors completed (0-10)."
+        },
+        "totalOrbs": {
+          "type": "integer",
+          "description": "Total energy orbs collected across sector completions."
+        },
+        "controlMode": {
+          "type": "string",
+          "enum": ["HYBRID", "TOUCH", "TILT"],
+          "description": "Preferred sphere control scheme."
+        },
+        "sensitivity": {
+          "type": "number",
+          "description": "Tilt and joystick response multiplier (0.4 to 2.5)."
+        },
+        "hapticsEnabled": {
+          "type": "boolean",
+          "description": "Whether tactile vibration feedback is enabled."
+        },
+        "soundEnabled": {
+          "type": "boolean",
+          "description": "Whether synthesized sci-fi sound effects are enabled."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the pilot profile was initialized (clients submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update (clients submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "totalStars",
+        "completedLevels",
+        "totalOrbs",
+        "controlMode",
+        "sensitivity",
+        "hapticsEnabled",
+        "soundEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LevelProgress": {
+      "title": "LevelProgress",
+      "description": "Best completion metrics and medal stars for an individual sector.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player who owns this record."
+        },
+        "levelNumber": {
+          "type": "integer",
+          "description": "1-based sector index (1 to 10)."
+        },
+        "bestTimeMs": {
+          "type": "integer",
+          "description": "Fastest completion time in milliseconds (500 to 3600000)."
+        },
+        "stars": {
+          "type": "integer",
+          "description": "Highest star/medal rating earned for this sector (1 to 3)."
+        },
+        "bestOrbs": {
+          "type": "integer",
+          "description": "Highest count of energy orbs collected in a single completion (0 to 50)."
+        },
+        "completedCount": {
+          "type": "integer",
+          "description": "Total number of times the player cleared this sector."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of first completion (clients submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update (clients submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "levelNumber",
+        "bestTimeMs",
+        "stars",
+        "bestOrbs",
+        "completedCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PilotProfile" },
+      "description": "User-scoped pilot profile and settings."
+    },
+    "/users/{userId}/level_progress/{levelId}": {
+      "schema": { "$ref": "#/entities/LevelProgress" },
+      "description": "Per-sector best times, medals, and orb counts owned by the player."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Nebula Core",
+  "description": "A sci-fi tilt and touch rolling-sphere action labyrinth game inspired by Dark Nebula, with laser traps, moving gates, jump pads, energy orbs, and cloud-synced progress.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
